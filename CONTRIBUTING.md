@@ -22,15 +22,15 @@ All contributors should understand the overall architecture and coordinate chang
 
 ## Workflow
 
-1. Pull the latest `develop) branch.
+1. Pull the latest `develop` branch.
 2. Create a focused branch for the task.
 3. Make small, logically grouped commits.
 4. Run relevant tests and checks.
-5. Open a pull request into `develop).
+5. Open a pull request into `develop`.
 6. Request review from the relevant teammate.
 7. Merge only after review and resolving conflicts.
 
-Promote tested releases from `develop) to `main).
+Promote tested releases from `develop` to `main`.
 
 ## Commit message convention
 
