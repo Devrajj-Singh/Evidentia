@@ -112,3 +112,16 @@ See [Project Overview](docs/PROJECT_OVERVIEW.md), [Architecture](docs/architectu
 - [Security policy](SECURITY.md) — handling vulnerabilities, secrets and evidence data.
 
 GitHub issue forms are available for bug reports, feature requests and project tasks. Public issues must never contain real evidence, personal information, credentials or private keys.
+
+
+## Contributing and Git workflow
+
+Please read these before making changes:
+
+- [Contributing guidelines](CONTRIBUTING.md)
+- [Development and pull request workflow](docs/DEVELOPMENT_WORKFLOW.md)
+- [Commit message convention](docs/COMMIT_CONVENTION.md)
+- [Branch protection policy](docs/BRANCH_PROTECTION.md)
+- [Security policy](SECURITY.md)
+
+Normal feature pull requests target `develop`. The `main` branch is reserved for reviewed stable releases.
