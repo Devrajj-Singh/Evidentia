@@ -6,11 +6,18 @@ What problem does this change solve, and what changed?
 Closes #
 
 ## Change type
-- [ ] feat  - [ ] fix  - [ ] security  - [ ] refactor
-- [ ] test  - [ ] docs  - [ ] chore / build / ci
+- [ ] feat — new functionality
+- [ ] fix — bug fix
+- [ ] security — security improvement
+- [ ] refactor — internal restructuring
+- [ ] test — tests
+- [ ] docs — documentation
+- [ ] chore / build / ci — tooling or maintenance
 
 ## Area / module
-- [ ] Frontend  - [ ] Backend / API  - [ ] Database / migrations
+- [ ] Frontend
+- [ ] Backend / API
+- [ ] Database / migrations
 - [ ] M1 - User & Investigation Management
 - [ ] M2 - Evidence Registry & Intake
 - [ ] M3 - Secure Evidence Preservation
@@ -18,7 +25,8 @@ Closes #
 - [ ] M5 - Processing Provenance & Lineage
 - [ ] M6 - Verification & Evidence Reporting
 - [ ] M7 - Optional AI Retrieval
-- [ ] Storage / Infrastructure  - [ ] Documentation
+- [ ] Storage / Infrastructure
+- [ ] Documentation
 
 ## What changed
 - 
