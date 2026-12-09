@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000" role="img" aria-labelledby="title desc">
+  <title id="title">EVIDENTIA system architecture</title>
+  <desc id="desc">Investigator-facing Next.js frontend connects to a FastAPI backend. The backend coordinates authoritative PostgreSQL records, encrypted evidence objects in MinIO, and an optional AI retrieval extension using Sentence Transformers, Qdrant and RAG. Security controls include SHA-256, AES-256-GCM, Zstandard and ECDSA P-256.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#eef4fa"/>
+    </linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14263d"/>
+      <stop offset="1" stop-color="#1c4960"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4d7188"/>
+    </marker>
+    <marker id="arrow-dashed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7c65b4"/>
+    </marker>
+    <style>
+      .h1{font:700 34px Inter,Segoe UI,Arial,sans-serif;fill:#fff;letter-spacing:.4px}
+      .sub{font:400 16px Inter,Segoe UI,Arial,sans-serif;fill:#d7e7f0}
+      .kicker{font:700 13px Inter,Segoe UI,Arial,sans-serif;fill:#557287;letter-spacing:2px}
+      .card{fill:#fff;stroke:#d6e2eb;stroke-width:2}
+      .title{font:700 22px Inter,Segoe UI,Arial,sans-serif;fill:#17324a}
+      .tag{font:700 11px Inter,Segoe UI,Arial,sans-serif;letter-spacing:1px}
+      .body{font:400 15px Inter,Segoe UI,Arial,sans-serif;fill:#466176}
+      .small{font:400 13px Inter,Segoe UI,Arial,sans-serif;fill:#61798b}
+      .line{fill:none;stroke:#4d7188;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+      .optional{fill:none;stroke:#7c65b4;stroke-width:3.5;stroke-dasharray:10 8;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow-dashed)}
+      .securityTitle{font:700 20px Inter,Segoe UI,Arial,sans-serif;fill:#17324a}
+      .securityBody{font:400 14px Inter,Segoe UI,Arial,sans-serif;fill:#536c7e}
+    </style>
+  </defs>
+
+  <rect width="1500" height="1000" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1500" height="125" fill="url(#head)"/>
+  <text x="70" y="58" class="h1">EVIDENTIA | SYSTEM ARCHITECTURE</text>
+  <text x="72" y="91" class="sub">Secure digital evidence lifecycle and provenance management</text>
+  <text x="1430" y="68" text-anchor="end" class="sub">ACADEMIC PROTOTYPE</text>
+
+  <text x="72" y="172" class="kicker">APPLICATION LAYER</text>
+
+  <!-- Investigator -->
+  <rect x="70" y="195" width="340" height="160" rx="18" class="card"/>
+  <rect x="70" y="195" width="10" height="160" rx="5" fill="#3b82a0"/>
+  <text x="105" y="235" class="tag" fill="#3b82a0">01 / ACTOR</text>
+  <text x="105" y="273" class="title">Investigator</text>
+  <text x="105" y="304" class="body">Authorised user</text>
+  <text x="105" y="328" class="small">Submits, reviews and verifies evidence</text>
+
+  <!-- Frontend -->
+  <rect x="580" y="195" width="340" height="160" rx="18" class="card"/>
+  <rect x="580" y="195" width="10" height="160" rx="5" fill="#258b84"/>
+  <text x="615" y="235" class="tag" fill="#258b84">02 / PRESENTATION</text>
+  <text x="615" y="273" class="title">Web application</text>
+  <text x="615" y="304" class="body">Next.js · React · TypeScript</text>
+  <text x="615" y="328" class="small">Investigation views, forms and reports</text>
+
+  <!-- Backend -->
+  <rect x="1090" y="195" width="340" height="160" rx="18" class="card"/>
+  <rect x="1090" y="195" width="10" height="160" rx="5" fill="#d08a37"/>
+  <text x="1125" y="235" class="tag" fill="#b87527">03 / APPLICATION SERVICES</text>
+  <text x="1125" y="273" class="title">FastAPI backend</text>
+  <text x="1125" y="304" class="body">Validation · authorisation · workflows</text>
+  <text x="1125" y="328" class="small">Coordinates data and evidence operations</text>
+
+  <path d="M410 275 H570" class="line"/>
+  <text x="490" y="258" text-anchor="middle" class="small">HTTPS</text>
+  <path d="M920 275 H1080" class="line"/>
+  <text x="1000" y="258" text-anchor="middle" class="small">API requests</text>
+
+  <text x="72" y="465" class="kicker">DATA AND RETRIEVAL LAYER</text>
+
+  <!-- Connectors to stores -->
+  <path d="M1180 355 V410 H265 V510" class="line"/>
+  <text x="410" y="397" class="small">Relational records, permissions and audit events</text>
+  <path d="M1250 355 V455 H750 V510" class="line"/>
+  <text x="825" y="443" class="small">Evidence object operations</text>
+  <path d="M1350 355 V510" class="optional"/>
+  <text x="1370" y="430" class="small" text-anchor="end">Optional</text>
+
+  <!-- PostgreSQL -->
+  <rect x="70" y="510" width="390" height="205" rx="18" class="card"/>
+  <rect x="70" y="510" width="390" height="12" rx="6" fill="#3976a8"/>
+  <text x="105" y="559" class="tag" fill="#3976a8">AUTHORITATIVE RECORDS</text>
+  <text x="105" y="598" class="title">PostgreSQL</text>
+  <text x="105" y="632" class="body">Investigations · users and roles</text>
+  <text x="105" y="658" class="body">Evidence metadata · hashes · references</text>
+  <text x="105" y="684" class="body">Custody · audit · processing lineage</text>
+
+  <!-- MinIO -->
+  <rect x="555" y="510" width="390" height="205" rx="18" class="card"/>
+  <rect x="555" y="510" width="390" height="12" rx="6" fill="#258b84"/>
+  <text x="590" y="559" class="tag" fill="#258b84">EVIDENCE OBJECTS</text>
+  <text x="590" y="598" class="title">MinIO</text>
+  <text x="590" y="632" class="body">Original evidence objects</text>
+  <text x="590" y="658" class="body">Distinct working and derived copies</text>
+  <text x="590" y="684" class="body">Encrypted objects; keys stored separately</text>
+
+  <!-- Optional AI -->
+  <rect x="1040" y="510" width="390" height="205" rx="18" fill="#fcfbff" stroke="#d9d0ee" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="1040" y="510" width="390" height="12" rx="6" fill="#8b70bd"/>
+  <text x="1075" y="559" class="tag" fill="#8065b0">OPTIONAL M7 · NOT REQUIRED BY CORE</text>
+  <text x="1075" y="598" class="title">Intelligent retrieval</text>
+  <text x="1075" y="632" class="body">Sentence Transformers → Qdrant</text>
+  <text x="1075" y="658" class="body">RAG for source-grounded summaries</text>
+  <text x="1075" y="684" class="body">Re-check PostgreSQL permissions before return</text>
+
+  <rect x="70" y="755" width="1360" height="190" rx="20" fill="#e7eff5" stroke="#cad9e4" stroke-width="2"/>
+  <text x="105" y="795" class="securityTitle">Cross-cutting security and integrity controls</text>
+  <text x="1395" y="794" text-anchor="end" class="small">Applied by backend services; implementation status must be verified</text>
+
+  <rect x="100" y="820" width="300" height="92" rx="13" fill="#fff" stroke="#d0dce5"/>
+  <text x="125" y="856" class="tag" fill="#3976a8">INTEGRITY</text>
+  <text x="125" y="884" class="securityTitle">SHA-256</text>
+  <text x="265" y="884" class="securityBody">byte comparison</text>
+
+  <rect x="435" y="820" width="300" height="92" rx="13" fill="#fff" stroke="#d0dce5"/>
+  <text x="460" y="856" class="tag" fill="#258b84">ENCRYPTION</text>
+  <text x="460" y="884" class="securityTitle">AES-256-GCM</text>
+
+  <rect x="770" y="820" width="300" height="92" rx="13" fill="#fff" stroke="#d0dce5"/>
+  <text x="795" y="856" class="tag" fill="#b87527">COMPRESSION</text>
+  <text x="795" y="884" class="securityTitle">Zstandard</text>
+  <text x="905" y="884" class="securityBody">lossless, conditional</text>
+
+  <rect x="1105" y="820" width="290" height="92" rx="13" fill="#fff" stroke="#d0dce5"/>
+  <text x="1130" y="856" class="tag" fill="#8065b0">AUDIT CHECKPOINTS</text>
+  <text x="1130" y="884" class="securityTitle">ECDSA P-256</text>
+
+  <text x="72" y="977" class="small">PostgreSQL remains the source of truth. MinIO stores binary objects. Optional AI retrieval never establishes evidence authenticity.</text>
+</svg>
