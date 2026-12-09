@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose a new capability or improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Explain the user need and how the proposed change fits EVIDENTIA's approved scope.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Related module
+      options:
+        - M1 - User & Investigation Management
+        - M2 - Evidence Registry & Intake
+        - M3 - Secure Evidence Preservation
+        - M4 - Custody & Audit Management
+        - M5 - Processing Provenance & Lineage
+        - M6 - Verification & Evidence Reporting
+        - M7 - Optional Intelligent Evidence Retrieval
+        - Cross-cutting / Infrastructure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What problem would this feature solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behaviour or workflow you propose.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that would make this feature complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: DBMS, security or architecture impact
+      description: Mention database tables, relationships, permissions, evidence integrity or storage changes that may be affected.
