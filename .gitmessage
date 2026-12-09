@@ -1,0 +1,7 @@
+# <type>(<scope>): <short imperative summary>
+#
+# Types: feat, fix, security, test, docs, refactor, perf, build, ci, chore, revert
+# Example: feat(evidence): register evidence metadata
+#
+# Optional body: explain context, implementation choices and trade-offs.
+# Optional footer: Refs #123 or Closes #123
