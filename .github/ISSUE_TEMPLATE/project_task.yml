@@ -1,0 +1,50 @@
+name: Project task
+description: Track a defined implementation, research, testing or documentation task.
+title: "[Task]: "
+labels: ["help wanted"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Work area
+      options:
+        - Frontend
+        - Backend / API
+        - Database design
+        - Evidence storage
+        - Security
+        - Testing
+        - Documentation / Research
+        - Infrastructure
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What needs to be completed?
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Deliverables
+      description: List the expected outputs.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and risks
+      description: Mention blockers, other modules or decisions this task depends on.
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: What evidence demonstrates that the task is complete?
+      placeholder: |
+        - [ ] Implementation or documentation completed
+        - [ ] Relevant tests/checks passed
+        - [ ] Changes reviewed
+    validations:
+      required: true
