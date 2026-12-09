@@ -1,17 +1,48 @@
 # EVIDENTIA
 
-**Secure Digital Evidence Lifecycle & Provenance Management System**  
-*Preserve. Verify. Trace. Trust.*
+<p align="center">
+  <strong>Secure Digital Evidence Lifecycle &amp; Provenance Management System</strong><br/>
+  <em>Preserve. Verify. Trace. Trust.</em>
+</p>
 
-EVIDENTIA is an academic, database-centric prototype for registering, preserving, verifying, managing and documenting digital evidence throughout its forensic lifecycle.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Devrajj-Singh/Evidentia?style=flat-square" alt="MIT License"/></a>
+  <img src="https://img.shields.io/badge/project-academic%20prototype-6f42c1?style=flat-square" alt="Academic prototype"/>
+  <img src="https://img.shields.io/badge/status-foundation%20setup-orange?style=flat-square" alt="Foundation setup"/>
+</p>
 
-The project connects evidence intake, integrity verification, protected storage, chain-of-custody accountability, processing provenance, derived-file lineage and evidence-linked reporting through a structured relational workflow.
+> [!IMPORTANT]
+> EVIDENTIA is an academic prototype. It is not a production law-enforcement platform and does not guarantee legal admissibility. Capabilities described as planned are not necessarily implemented.
 
-> **Scope:** EVIDENTIA is an academic prototype. It is not a production law-enforcement platform and does not guarantee legal admissibility.
+## At a glance
+
+EVIDENTIA is a database-centric platform concept for registering, preserving, verifying, managing and documenting digital evidence throughout its forensic lifecycle. It connects evidence intake, integrity verification, protected storage, chain-of-custody accountability, processing provenance, derived-file lineage and evidence-linked reporting.
+
+| Project area | Scope |
+|---|---|
+| Core system | Six evidence-lifecycle modules (M1–M6) |
+| Optional extension | M7 — Intelligent Evidence Retrieval |
+| System of record | PostgreSQL |
+| Evidence object storage | MinIO |
+| Application | Next.js frontend and FastAPI backend |
+| Current stage | Repository foundation and architecture documentation |
+
+## Documentation
+
+| Guide | What it covers |
+|---|---|
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Problem statement, objectives, modules, stack and scope |
+| [System architecture](docs/architecture/ARCHITECTURE.md) | Components, trust boundaries, intake and verification flows |
+| [Documentation index](docs/README.md) | Complete guide to project documentation |
+| [Development workflow](docs/DEVELOPMENT_WORKFLOW.md) | Issues, branches, commits, pull requests and releases |
+| [Contributing](CONTRIBUTING.md) | Team responsibilities and contributor rules |
+| [Commit convention](docs/COMMIT_CONVENTION.md) | Commit types, scopes and examples |
+| [Branch protection](docs/BRANCH_PROTECTION.md) | Live branch status and intended protection policy |
+| [Security policy](SECURITY.md) | Vulnerability reporting and evidence-handling rules |
 
 ## Core modules
 
-| Module | Name | Responsibility |
+| ID | Module | Responsibility |
 |---|---|---|
 | M1 | User & Investigation Management | Users, roles, investigations, assignments and permissions |
 | M2 | Evidence Registry & Intake | Evidence registration, acquisition metadata and initial SHA-256 fingerprint |
@@ -20,7 +51,15 @@ The project connects evidence intake, integrity verification, protected storage,
 | M5 | Processing Provenance & Lineage | Working copies, derived files, tools, versions, configurations and input-output relationships |
 | M6 | Verification & Evidence Reporting | Integrity checks, audit verification, inventories and reports |
 
-**Optional M7 – Intelligent Evidence Retrieval:** Sentence Transformers, Qdrant and Retrieval-Augmented Generation (RAG). The six core modules must operate independently of M7.
+**Optional M7 — Intelligent Evidence Retrieval:** Sentence Transformers, Qdrant and Retrieval-Augmented Generation (RAG). The six core modules must operate independently of M7.
+
+## System architecture
+
+![EVIDENTIA system architecture](docs/assets/evidentia-system-architecture.svg)
+
+The backend coordinates authoritative relational records and evidence-object operations. PostgreSQL stores structured records, permissions, metadata, hashes and object references; MinIO stores evidence objects. Qdrant is an optional retrieval index and does not replace PostgreSQL.
+
+See the [architecture guide](docs/architecture/ARCHITECTURE.md) for intake, retrieval, verification and security-boundary flows.
 
 ## Technology stack
 
@@ -37,91 +76,62 @@ The project connects evidence intake, integrity verification, protected storage,
 | Development | Docker, Git, GitHub | Repeatable environments and collaboration |
 | Testing | Pytest, Playwright | Backend and browser workflow testing |
 
-## High-level architecture
+## Integrity and security model
 
-```text
-Investigator
-    |
-    v
-Next.js + React + TypeScript
-    |
-    v
-Python + FastAPI
-    |
-    +---- SQLAlchemy / Alembic ----> PostgreSQL
-    |                                (relational source of truth)
-    |
-    +---- Object-storage client ---> MinIO
-    |                                (evidence files)
-    |
-    +---- Optional retrieval ------> Sentence Transformers
-                                     -> Qdrant
-                                     -> RAG
-```
+| Control | Intended use | Important boundary |
+|---|---|---|
+| SHA-256 | Compare file bytes with a recorded baseline | Does not independently prove source authenticity |
+| AES-256-GCM | Authenticated encryption of stored evidence | Requires secure key management and unique nonces |
+| Zstandard | Lossless compression when beneficial | Original evidence bytes are never overwritten |
+| ECDSA P-256 | Sign periodic audit checkpoints | Does not make the entire database immutable |
+| PostgreSQL authorisation | Enforce access to records and evidence workflows | AI retrieval results must be checked against current permissions |
 
-PostgreSQL stores structured records, metadata, hashes, permissions and storage references. MinIO stores actual evidence objects. Qdrant is an optional retrieval index and does not replace PostgreSQL.
+> [!WARNING]
+> Use synthetic test files and sanitised logs only. Never commit real case evidence, personal information, credentials, private keys or encryption keys.
 
 ## Repository layout
 
 ```text
 Evidentia/
-├── frontend/          # Next.js web application
-├── backend/           # FastAPI application and services
-├── database/          # Schema, migrations and seed data
-├── storage/           # Object-storage integration and documentation
-├── ai-extension/      # Optional embeddings, retrieval and RAG
-├── infrastructure/    # Docker and local development configuration
-├── docs/              # Requirements, architecture, research and diagrams
-├── .github/           # Issue and pull-request templates, workflows
-├── .env.example       # Example configuration; no real secrets
-├── .gitignore
+├── .github/             # Issue forms, PR template and repository automation
+├── ai-extension/        # Optional M7 retrieval extension
+├── backend/              # FastAPI application and services
+├── database/             # PostgreSQL schema, migrations and seed data
+├── docs/
+│   ├── architecture/     # Architecture documentation
+│   └── assets/           # Documentation diagrams and images
+├── frontend/             # Next.js web application
+├── infrastructure/      # Local development and deployment configuration
+├── storage/              # Evidence object-storage integration
+├── .env.example
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 └── README.md
 ```
 
-Directories and components will be populated as implementation progresses. A planned directory does not imply that its component is already implemented.
-
-## Team
-
-| Member | Role |
-|---|---|
-| Devraj Singh | Project Coordinator & Integration Lead; architecture, repository, integration, overall project security, testing and documentation |
-| Fairy Singh | Frontend development and frontend integration |
-| Devansh Behal | Backend and database development |
+Directories describe the planned organisation; a directory or technology mention does not imply that its component is already implemented.
 
 ## Development status
 
-The repository is in its initial setup stage. Architecture and technology choices are being documented before implementation. Module status, setup instructions and test evidence will be updated as features are developed and verified.
+<kbd>FOUNDATION SETUP</kbd>
 
-## Important integrity and security notes
+The repository structure, initial project documentation and collaboration conventions are being established. Architecture and technology decisions are documented before application implementation. Module status, setup instructions, diagrams and test evidence should be updated as features are built and verified.
 
-- SHA-256 comparisons establish whether file bytes match a recorded baseline; they do not independently prove source authenticity.
-- AES-256-GCM requires careful key and nonce management.
-- Zstandard compression is applied only when beneficial; original evidence bytes must never be overwritten.
-- ECDSA signatures verify signed audit checkpoints; they do not make the entire database immutable.
-- Evidence access and AI retrieval results must be checked against current authorisation rules.
+## Team
 
-See [Project Overview](docs/PROJECT_OVERVIEW.md), [Architecture](docs/architecture/ARCHITECTURE.md), [Contributing](CONTRIBUTING.md) and [Security Policy](SECURITY.md).
+| Member | Responsibility |
+|---|---|
+| **Devraj Singh** | Project Coordinator & Integration Lead — architecture, repository, integration, overall project security, testing and documentation |
+| **Fairy Singh** | Frontend development — interface, dashboards, forms and frontend integration |
+| **Devansh Behal** | Backend and database development — APIs, PostgreSQL schema, storage workflows and backend testing |
 
+## Collaboration
 
-## Collaboration and repository protection
+- Normal feature and documentation pull requests target `develop`.
+- `main` is reserved for reviewed stable releases.
+- Contributors should follow the [development workflow](docs/DEVELOPMENT_WORKFLOW.md) and [contribution guidelines](CONTRIBUTING.md).
+- Report vulnerabilities using the process in [SECURITY.md](SECURITY.md).
 
-- [Branch protection policy](docs/BRANCH_PROTECTION.md) — required pull-request workflow for `main) and `develop`.
-- [Contribution guidelines](CONTRIBUTING.md) — branch naming, review and commit conventions.
-- [Security policy](SECURITY.md) — handling vulnerabilities, secrets and evidence data.
+## License
 
-GitHub issue forms are available for bug reports, feature requests and project tasks. Public issues must never contain real evidence, personal information, credentials or private keys.
-
-
-## Contributing and Git workflow
-
-Please read these before making changes:
-
-- [Contributing guidelines](CONTRIBUTING.md)
-- [Development and pull request workflow](docs/DEVELOPMENT_WORKFLOW.md)
-- [Commit message convention](docs/COMMIT_CONVENTION.md)
-- [Branch protection policy](docs/BRANCH_PROTECTION.md)
-- [Security policy](SECURITY.md)
-
-Normal feature pull requests target `develop`. The `main` branch is reserved for reviewed stable releases.
+This project is licensed under the [MIT License](LICENSE).
