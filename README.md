@@ -103,3 +103,12 @@ The repository is in its initial setup stage. Architecture and technology choice
 - Evidence access and AI retrieval results must be checked against current authorisation rules.
 
 See [Project Overview](docs/PROJECT_OVERVIEW.md), [Architecture](docs/architecture/ARCHITECTURE.md), [Contributing](CONTRIBUTING.md) and [Security Policy](SECURITY.md).
+
+
+## Collaboration and repository protection
+
+- [Branch protection policy](docs/BRANCH_PROTECTION.md) — required pull-request workflow for `main) and `develop`.
+- [Contribution guidelines](CONTRIBUTING.md) — branch naming, review and commit conventions.
+- [Security policy](SECURITY.md) — handling vulnerabilities, secrets and evidence data.
+
+GitHub issue forms are available for bug reports, feature requests and project tasks. Public issues must never contain real evidence, personal information, credentials or private keys.
