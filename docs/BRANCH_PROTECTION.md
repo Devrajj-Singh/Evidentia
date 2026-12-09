@@ -7,6 +7,14 @@ This document records the intended configuration. Writing a policy here does not
 - `develop`: shared integration branch. Feature, fix, security, test and docs branches merge here through PRs.
 - `feature/*`, `fix/*`, `security/*`, `test/*` and `docs/*`: short-lived working branches.
 
+## Current repository status (verified December 9, 2026)
+
+- The **Protect Main** repository ruleset is active, and GitHub reports `main` as protected.
+- No **Protect develop** ruleset is currently listed, and GitHub reports `develop` as unprotected.
+- Until Protect develop is activated, the no-direct-push policy for `develop` is a team convention rather than an enforced GitHub restriction.
+
+After configuring Protect develop, verify it appears as Active in Settings → Rules → Rulesets and confirm that GitHub marks `develop` as protected.
+
 ## Ruleset A — Protect main
 Create a repository ruleset named **Protect main**.
 - Enforcement: Active.
