@@ -210,7 +210,7 @@ PostgreSQL supports both procedures (invoked with CALL) and functions (invoked i
 | fn_verify_audit_chain | Function | Recompute and compare a selected audit-event chain range |
 | fn_user_has_permission | Function | Evaluate the user's global role-to-permission mapping; investigation membership must also be checked |
 
-These objects should validate foreign-key ownership, use explicit transactions and return clear outcomes. The application must not treat a procedure call as a substitute for checking user authorisation.
+These objects should validate foreign-key ownership, use explicit transactions and return clear outcomes. They must also enforce cross-table scope rules: processing inputs/outputs must belong to the processing job's investigation, report evidence versions must belong to the report's investigation, and an audit event's evidence item must match its investigation when both are supplied. The application must not treat a procedure call as a substitute for checking user authorisation.
 
 ## 6. Planned triggers
 
@@ -226,7 +226,18 @@ Avoid duplicating audit events if a business procedure already writes the corres
 
 Triggers do not make records tamper-proof. Database ownership, permissions, backups and external control of signing keys remain relevant.
 
-## 7. Cursor requirement — audit-chain verification
+## 7. Cross-table validation and transaction rules
+
+Single-column foreign keys confirm that referenced rows exist; they do not always prove that the related rows belong to the same investigation. The trusted application service or a database procedure/trigger must validate these scope rules before commit:
+
+- Each processing input and output evidence version belongs to the investigation referenced by its processing job.
+- Each report_evidence version belongs to the investigation referenced by its report.
+- If an audit event includes both investigation_id and evidence_id, the evidence item belongs to that investigation.
+- The user initiating a protected operation has the required global permission and active membership in the target investigation.
+
+These checks must run in the same relational transaction as the dependent insert/update wherever possible.
+
+## 8. Cursor requirement — audit-chain verification
 
 A cursor-based routine can demonstrate sequential audit verification for the course. A PL/pgSQL cursor can iterate audit events in sequence order and compare:
 
@@ -241,7 +252,7 @@ The routine should return the checked range, number of events examined, first mi
 
 A cursor is justified here because the chain is validated in order. Set-based SQL should remain the default for ordinary data retrieval.
 
-## 8. Indexing strategy
+## 9. Indexing strategy
 
 The index list is a proposed baseline. The key/nonce uniqueness index is a security constraint, not merely a performance optimisation.
 
@@ -269,7 +280,7 @@ The encryption nonce uniqueness constraint is scoped to the key reference becaus
 
 Do not create every possible index automatically. Check the query plan and write overhead after implementation.
 
-## 8.1 Duplicate-content detection
+## 9.1 Duplicate-content detection
 
 The original intake hash is not globally UNIQUE in evidence_versions. Identical bytes may be submitted more than once legitimately, and the project requirement is to detect and record an exact-content duplicate attempt without silently deleting or overwriting an existing evidence item.
 
@@ -283,7 +294,7 @@ During intake, the backend should:
 
 No content hash uniqueness constraint should be added unless the project later adopts a policy that explicitly prohibits duplicate evidence records. Duplicate detection is a business rule and must respect investigation access permissions.
 
-## 9. Transaction and object-storage coordination
+## 10. Transaction and object-storage coordination
 
 PostgreSQL and MinIO do not share one ACID transaction. The implementation must coordinate them with explicit state transitions.
 
@@ -300,7 +311,7 @@ Recommended pattern:
 
 The system must never report a successful evidence registration while the object is missing or unavailable.
 
-## 10. Data population plan
+## 11. Data population plan
 
 Use synthetic data that exercises all relationships:
 
@@ -318,7 +329,7 @@ Use synthetic data that exercises all relationships:
 
 Insert records in foreign-key dependency order. For each dataset, include a short description, expected result and reset method. Never use real case evidence, personal data, credentials or private keys.
 
-## 11. Testing and validation
+## 12. Testing and validation
 
 | Test area | Example validation |
 |---|---|
