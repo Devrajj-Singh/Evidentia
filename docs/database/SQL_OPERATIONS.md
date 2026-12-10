@@ -136,32 +136,50 @@ ORDER BY evidence_item_count DESC, i.case_reference;
 ### 3.5 Processing lineage query
 
 ~~~sql
-SELECT
-    pj.processing_job_id,
-    pj.operation_name,
-    pj.tool_name,
-    pj.tool_version,
-    input_item.evidence_id AS input_evidence_id,
-    input_item.evidence_reference AS input_reference,
-    pi.input_order,
-    output_item.evidence_id AS output_evidence_id,
-    output_item.evidence_reference AS output_reference,
-    po.output_order
-FROM processing_jobs AS pj
-JOIN processing_inputs AS pi
-    ON pi.processing_job_id = pj.processing_job_id
-JOIN evidence_versions AS input_version
-    ON input_version.evidence_version_id = pi.evidence_version_id
-JOIN evidence_items AS input_item
-    ON input_item.evidence_id = input_version.evidence_id
-JOIN processing_outputs AS po
-    ON po.processing_job_id = pj.processing_job_id
-JOIN evidence_versions AS output_version
-    ON output_version.evidence_version_id = po.evidence_version_id
-JOIN evidence_items AS output_item
-    ON output_item.evidence_id = output_version.evidence_id
-WHERE pj.processing_job_id = $1
-ORDER BY pi.input_order, po.output_order;
+WITH lineage_rows AS (
+    SELECT
+        pj.processing_job_id,
+        pj.operation_name,
+        'INPUT' AS direction,
+        pi.input_order AS sequence_in_job,
+        ei.evidence_id,
+        ei.evidence_reference,
+        ev.evidence_version_id,
+        pi.input_sha256_snapshot AS content_sha256
+    FROM processing_jobs AS pj
+    JOIN processing_inputs AS pi
+        ON pi.processing_job_id = pj.processing_job_id
+    JOIN evidence_versions AS ev
+        ON ev.evidence_version_id = pi.evidence_version_id
+    JOIN evidence_items AS ei
+        ON ei.evidence_id = ev.evidence_id
+    WHERE pj.processing_job_id = $1
+
+    UNION ALL
+
+    SELECT
+        pj.processing_job_id,
+        pj.operation_name,
+        'OUTPUT' AS direction,
+        po.output_order AS sequence_in_job,
+        ei.evidence_id,
+        ei.evidence_reference,
+        ev.evidence_version_id,
+        po.output_sha256_snapshot AS content_sha256
+    FROM processing_jobs AS pj
+    JOIN processing_outputs AS po
+        ON po.processing_job_id = pj.processing_job_id
+    JOIN evidence_versions AS ev
+        ON ev.evidence_version_id = po.evidence_version_id
+    JOIN evidence_items AS ei
+        ON ei.evidence_id = ev.evidence_id
+    WHERE pj.processing_job_id = $1
+)
+SELECT *
+FROM lineage_rows
+ORDER BY
+    CASE direction WHEN 'INPUT' THEN 1 ELSE 2 END,
+    sequence_in_job;
 ~~~
 
 **Purpose:** Shows which evidence versions a processing job consumed and which evidence items/versions it produced.
@@ -250,6 +268,20 @@ The index list is a proposed baseline. The key/nonce uniqueness index is a secur
 The encryption nonce uniqueness constraint is scoped to the key reference because AES-GCM requires a unique nonce for each encryption under the same key. The actual encryption key must not be stored in this table.
 
 Do not create every possible index automatically. Check the query plan and write overhead after implementation.
+
+## 8.1 Duplicate-content detection
+
+The original intake hash is not globally UNIQUE in evidence_versions. Identical bytes may be submitted more than once legitimately, and the project requirement is to detect and record an exact-content duplicate attempt without silently deleting or overwriting an existing evidence item.
+
+During intake, the backend should:
+
+1. Calculate SHA-256 over the submitted original bytes.
+2. Search the permitted scope (for example, the same investigation or an authorised cross-investigation scope) for an existing content_sha256.
+3. Continue only according to the documented duplicate-handling policy; do not overwrite the existing item.
+4. Record the duplicate attempt and the matched evidence reference in a sanitised audit event, using a stable action code such as EVIDENCE_DUPLICATE_UPLOAD_DETECTED.
+5. Preserve the new upload attempt's outcome for review, even when a new evidence item is not created.
+
+No content hash uniqueness constraint should be added unless the project later adopts a policy that explicitly prohibits duplicate evidence records. Duplicate detection is a business rule and must respect investigation access permissions.
 
 ## 9. Transaction and object-storage coordination
 
