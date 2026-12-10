@@ -184,6 +184,20 @@ ORDER BY
 
 **Purpose:** Shows which evidence versions a processing job consumed and which evidence items/versions it produced.
 
+## 9.1 Duplicate-content detection
+
+The original intake hash is not globally UNIQUE in evidence_versions. Identical bytes may be submitted more than once legitimately, and the project requirement is to detect and record an exact-content duplicate attempt without silently deleting or overwriting an existing evidence item.
+
+During intake, the backend should:
+
+1. Calculate SHA-256 over the submitted original bytes.
+2. Search the permitted scope (for example, the same investigation or an authorised cross-investigation scope) for an existing content_sha256.
+3. Continue only according to the documented duplicate-handling policy; do not overwrite the existing item.
+4. Record the duplicate attempt and the matched evidence reference in a sanitised audit event, using a stable action code such as EVIDENCE_DUPLICATE_UPLOAD_DETECTED.
+5. Preserve the new upload attempt's outcome for review, even when a new evidence item is not created.
+
+No content hash uniqueness constraint should be added unless the project later adopts a policy that explicitly prohibits duplicate evidence records. Duplicate detection is a business rule and must respect investigation access permissions.
+
 ## 4. Planned views
 
 | View | Purpose | Main source tables |
@@ -279,20 +293,6 @@ The index list is a proposed baseline. The key/nonce uniqueness index is a secur
 The encryption nonce uniqueness constraint is scoped to the key reference because AES-GCM requires a unique nonce for each encryption under the same key. The actual encryption key must not be stored in this table.
 
 Do not create every possible index automatically. Check the query plan and write overhead after implementation.
-
-## 9.1 Duplicate-content detection
-
-The original intake hash is not globally UNIQUE in evidence_versions. Identical bytes may be submitted more than once legitimately, and the project requirement is to detect and record an exact-content duplicate attempt without silently deleting or overwriting an existing evidence item.
-
-During intake, the backend should:
-
-1. Calculate SHA-256 over the submitted original bytes.
-2. Search the permitted scope (for example, the same investigation or an authorised cross-investigation scope) for an existing content_sha256.
-3. Continue only according to the documented duplicate-handling policy; do not overwrite the existing item.
-4. Record the duplicate attempt and the matched evidence reference in a sanitised audit event, using a stable action code such as EVIDENCE_DUPLICATE_UPLOAD_DETECTED.
-5. Preserve the new upload attempt's outcome for review, even when a new evidence item is not created.
-
-No content hash uniqueness constraint should be added unless the project later adopts a policy that explicitly prohibits duplicate evidence records. Duplicate detection is a business rule and must respect investigation access permissions.
 
 ## 10. Transaction and object-storage coordination
 
