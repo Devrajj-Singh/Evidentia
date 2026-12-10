@@ -65,3 +65,18 @@ EVIDENTIA is an academic prototype for demonstrating database design, evidence l
 ## 8. Development status
 
 The repository is being established. Technologies and modules listed above are proposed project decisions; implementation status should be updated as features are developed and tested.
+
+
+## 9. Database design documentation
+
+The detailed relational database design is maintained separately in the repository:
+
+- [Database design index](database/README.md)
+- [Data dictionary](database/DATA_DICTIONARY.md)
+- [Relationships between tables](database/RELATIONSHIPS.md)
+- [Logical ER diagram](database/ERD.md)
+- [Normalisation analysis](database/NORMALIZATION.md)
+- [SQL operations and database objects](database/SQL_OPERATIONS.md)
+- [Synthetic data population plan](database/DATA_POPULATION.md)
+
+These pages describe the proposed logical design. Physical PostgreSQL schema scripts, Alembic migrations, populated data and executed tests will be marked separately when implemented.
