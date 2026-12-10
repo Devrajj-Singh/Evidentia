@@ -104,7 +104,7 @@
 | updated_at | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Last update time |
 | closed_at | TIMESTAMPTZ | NULL | Closure time; normally NULL until closure |
 
-**Rules:** case_reference is globally unique in this design. A creator should receive an active LEAD membership in the same transaction as investigation creation.
+**Rules:** case_reference is globally unique in this design. A creator should receive an active LEAD membership in the same transaction as investigation creation. Enforce a CHECK rule so CLOSED or ARCHIVED investigations have closed_at populated, while OPEN, IN_PROGRESS and ON_HOLD investigations do not.
 
 ### 2.2 investigation_members
 
@@ -120,7 +120,7 @@
 | joined_at | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Membership start |
 | removed_at | TIMESTAMPTZ | NULL | Membership end; NULL means active |
 
-**Additional constraint:** A partial unique index on (investigation_id, user_id) WHERE removed_at IS NULL prevents duplicate active membership while preserving prior membership rows.
+**Additional constraints:** A partial unique index on (investigation_id, user_id) WHERE removed_at IS NULL prevents duplicate active membership while preserving prior membership rows. If the project enforces exactly one active lead per investigation, add a partial unique index on investigation_id WHERE membership_type = 'LEAD' AND removed_at IS NULL.
 
 ## 3. Evidence registry and preservation — M2 / M3
 
@@ -135,7 +135,7 @@
 | evidence_reference | VARCHAR(60) | NOT NULL | Human-readable reference within the investigation |
 | item_name | VARCHAR(200) | NOT NULL | Display name |
 | item_type | VARCHAR(20) | NOT NULL, CHECK | ORIGINAL, WORKING_COPY or DERIVED |
-| source_type | VARCHAR(40) | NOT NULL | DEVICE, USER_UPLOAD, PUBLIC_DATASET or OTHER |
+| source_type | VARCHAR(40) | NOT NULL | DEVICE, USER_UPLOAD, PUBLIC_DATASET, PROCESSING_OUTPUT, SYNTHETIC_FIXTURE or OTHER |
 | source_description | TEXT | NULL | Description of the source |
 | original_filename | VARCHAR(255) | NULL | Filename supplied at acquisition, if applicable |
 | collected_by_user_id | UUID | FK → users.user_id, NULL | Collector, if known |
@@ -199,7 +199,7 @@ CHECK (
 )
 ~~~
 
-**Additional constraint:** UNIQUE(storage_provider, bucket_name, object_key). The content_sha256 in evidence_versions represents the logical original file bytes; stored_object_sha256 represents the stored encrypted representation. They are not interchangeable.
+**Additional constraints:** UNIQUE(storage_provider, bucket_name, object_key) and UNIQUE(encryption_key_reference, encryption_nonce) to prevent nonce reuse under the same key reference. The AES-GCM authentication tag must be retained with the encrypted object representation. The content_sha256 in evidence_versions represents the logical original file bytes; stored_object_sha256 represents the stored encrypted representation. They are not interchangeable.
 
 ## 4. Custody and verification — M4 / M6
 
@@ -240,7 +240,7 @@ CHECK (
 | completed_at | TIMESTAMPTZ | NULL | Completion time |
 | details | TEXT | NULL | Sanitised outcome or error context |
 
-**Rule:** A MATCH means the calculated bytes match the recorded baseline. It does not independently prove the source's authenticity.
+**Rules:** A MATCH means the calculated bytes match the recorded baseline. It does not independently prove the source's authenticity. Add CHECK constraints so MATCH requires calculated_sha256 = expected_sha256, MISMATCH requires a different calculated hash, and a completed result has completed_at populated.
 
 ## 5. Processing provenance — M5
 
@@ -310,7 +310,7 @@ CHECK (
 | previous_event_hash | CHAR(64) | NULL, CHECK | Hash of the previous event |
 | event_hash | CHAR(64) | NOT NULL, CHECK, UQ | Hash of the current canonical event content |
 
-**Rules:** The first event has no previous-event reference/hash. Later events must reference the prior chain event. Audit insertions should be serialised through a controlled database routine or equivalent transaction mechanism. Events should not be edited or deleted through normal application access.
+**Rules:** The first event has no previous-event reference/hash. Later events must reference the prior chain event and its hash. Add a CHECK constraint requiring previous_event_id and previous_event_hash to be either both NULL or both populated. Audit insertions should be serialised through a controlled database routine or equivalent transaction mechanism. Events should not be edited or deleted through normal application access.
 
 ### 6.2 audit_checkpoints
 
@@ -349,7 +349,7 @@ CHECK (
 | requested_at | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Request time |
 | generated_at | TIMESTAMPTZ | NULL | Generation completion time |
 
-Exported report files are stored in MinIO and represented by storage_objects rows with report_id set.
+Exported report files are stored in MinIO and represented by storage_objects rows with report_id set. Add a CHECK constraint so GENERATED reports have generated_at and content_sha256 populated; REQUESTED or FAILED reports must not be presented as completed exports.
 
 ### 6.4 report_evidence
 
