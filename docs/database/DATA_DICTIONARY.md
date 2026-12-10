@@ -137,7 +137,9 @@
 | item_type | VARCHAR(20) | NOT NULL, CHECK | ORIGINAL, WORKING_COPY or DERIVED |
 | source_type | VARCHAR(40) | NOT NULL | DEVICE, USER_UPLOAD, PUBLIC_DATASET, PROCESSING_OUTPUT, SYNTHETIC_FIXTURE or OTHER |
 | source_description | TEXT | NULL | Description of the source |
+| acquisition_method | VARCHAR(60) | NOT NULL | Method by which the item was obtained or supplied |
 | original_filename | VARCHAR(255) | NULL | Filename supplied at acquisition, if applicable |
+| collection_location | TEXT | NULL | Recorded collection location/context, if applicable |
 | collected_by_user_id | UUID | FK → users.user_id, NULL | Collector, if known |
 | collected_at | TIMESTAMPTZ | NULL | Collection time, if known |
 | registered_by_user_id | UUID | FK → users.user_id, NOT NULL | User who registered the item |
