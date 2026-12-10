@@ -40,6 +40,8 @@ The reports table is created before storage_objects because storage_objects may 
 
 ## 3. SQL query requirements and examples
 
+The $1 placeholder in the examples represents a bound parameter supplied by the PostgreSQL driver or prepared-statement interface. It is not user input to be concatenated into SQL text.
+
 The following examples demonstrate the query styles required by the DBMS course. They should be adapted to the final DDL and validated against populated synthetic data.
 
 ### 3.1 Multi-table JOIN — investigation evidence inventory
@@ -222,6 +224,8 @@ The routine should return the checked range, number of events examined, first mi
 A cursor is justified here because the chain is validated in order. Set-based SQL should remain the default for ordinary data retrieval.
 
 ## 8. Indexing strategy
+
+The index list is a proposed baseline. The key/nonce uniqueness index is a security constraint, not merely a performance optimisation.
 
 | Index | Table / columns | Reason |
 |---|---|---|
