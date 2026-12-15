@@ -1,76 +1,95 @@
 # Branch Protection Policy
 
-This document records the intended protection configuration for EVIDENTIA. The rules below must be applied in GitHub repository settings; documenting a rule does not activate it.
+This document separates the **currently observed GitHub configuration** from the **team's intended target policy**. A written policy does not activate or modify GitHub settings.
+
+> [!IMPORTANT]
+> Status below was checked on **December 9, 2026**. Re-check GitHub Settings → Rules → Rulesets whenever repository protections are changed.
 
 ## Branch model
 
-- `main`: stable branch. Changes arrive only through reviewed pull requests from `develop).
-- `develop`: team integration branch. Feature and fix branches merge here through pull requests.
-- `feature/*`, `fix/*), and `docs/*`: short-lived working branches.
+| Branch | Purpose | Expected workflow |
+|---|---|---|
+| `main` | Stable project state | Reviewed release pull requests from `develop` |
+| `develop` | Shared integration branch | Reviewed feature, fix, security, test and documentation PRs |
+| `feature/*`, `fix/*`, `security/*`, `test/*`, `docs/*`, `chore/*` | Short-lived working branches | Branch from the latest `develop`; merge back through a PR |
 
-## Ruleset A — Protect main
+## Live GitHub configuration
 
-Create a repository ruleset named **Protect main**.
+| Control | `main` — observed state |
+|---|---|
+| Ruleset | **Protect Main** |
+| Enforcement | Active |
+| Target | Default branch (`main`) |
+| Pull request required | Yes |
+| Required approvals | 1 |
+| Dismiss stale approvals after new pushes | Enabled |
+| Require review-thread resolution | **Disabled** |
+| Block force pushes | Enabled (non-fast-forward updates blocked) |
+| Restrict deletions | Enabled |
+| Bypass actors | **2 GitHub App integrations** have `always` bypass mode |
+| Current user bypass | Never |
+| Allowed merge methods | Merge, squash and rebase |
+| Additional approval for unattributed changes | Enabled |
 
-- Enforcement status: Active.
-- Target branch: Include pattern `main`.
-- Bypass list: Empty (no bypass actors).
-- Require a pull request before merging.
-- Required approvals: 1.
-- Dismiss stale approvals when new commits are pushed.
-- Require conversation resolution before merging.
-- Block force pushes.
-- Restrict deletions.
-- Do not allow bypassing these rules.
+- GitHub reports `main` as protected.
+- No **Protect Develop** ruleset is currently listed.
+- GitHub reports `develop` as unprotected. Until a ruleset is created and activated, the no-direct-push rule for `develop` is a team convention rather than an enforced GitHub restriction.
 
-Team convention: only the Project Coordinator should open release pull requests from `develop` to `main), after integration and review.
+> [!WARNING]
+> The live `Protect Main` ruleset does **not** yet match every target-policy item below: review-thread resolution is not required, two integration bypass actors exist, and all three merge methods are allowed. Do not describe these target settings as already enabled.
 
-## Ruleset B — Protect develop
+## Intended target policy
 
-Create a repository ruleset named **Protect develop**.
+Apply the following target configuration to both `main` and `develop`, adjusting the target branch pattern for each ruleset.
 
-- Enforcement status: Active.
-- Target branch: Include pattern `develop`.
-- Bypass list: Empty.
-- Require a pull request before merging.
-- Required approvals: 1.
-- Dismiss stale approvals when new commits are pushed.
-- Require conversation resolution before merging.
-- Block force pushes.
-- Restrict deletions.
-- Do not allow bypassing these rules.
+| Rule | Intended setting |
+|---|---|
+| Enforcement | Active |
+| Pull request before merge | Required |
+| Approving reviews | At least 1 approval from another teammate |
+| Stale approvals | Dismiss when new commits are pushed |
+| Review conversations | Require resolution before merge |
+| Force pushes | Block |
+| Branch deletion | Restrict |
+| Bypass list | Empty |
+| Merge strategy | Prefer squash merging; disable unused merge methods if the team agrees |
 
-## Do not require CI status checks yet
+### Protect Main
 
-The frontend and backend scaffolds and CI workflows have not been added. Do not select required status checks until stable CI jobs exist and have reported successful runs. Add the exact check names later.
+The **Protect Main** ruleset already exists and is active. Review its live settings against the target policy above; do not create a duplicate ruleset.
 
-## Recommended repository merge settings
+### Protect Develop
 
-- Allow squash merging.
-- Optionally disable merge commits and rebase merging to keep history consistent.
-- Require linear history only after the allowed merge methods are configured accordingly.
-- Delete head branches automatically after pull request merges.
+Create a repository ruleset named **Protect Develop** with target branch pattern `develop` and the intended target settings above.
 
-## Apply the rules in GitHub
+## Apply and verify the policy
 
 1. Open repository **Settings**.
-2. Under **Rules**, choose **Rulesets**.
-3. Select **New ruleset → New branch ruleset**.
-4. Create **Protect main** using the settings above.
-5. Repeat for **Protect develop**.
-6. Confirm each ruleset is Active and has no bypass actors.
-7. Check that the branch list marks both `main` and `develop` as protected.
+2. Under **Rules**, open **Rulesets**.
+3. Review the existing **Protect Main** ruleset and reconcile any differences with the target policy.
+4. Create **Protect Develop** for the `develop` branch.
+5. Confirm both rulesets show **Active**.
+6. Confirm the bypass list matches the agreed policy.
+7. Confirm GitHub reports both `main` and `develop` as protected.
 
-## Review workflow
+## Contributor review workflow
 
 1. Contributors branch from the latest `develop`.
-2. They push only to their own feature/fix/docs branch.
+2. They push only to their own working branch.
 3. They open a pull request targeting `develop`.
-4. At least one other teammate reviews and approves it.
-5. All review conversations are resolved before merge.
-6. The Project Coordinator integrates and validates the release.
-7. A release pull request from `develop` to `main` is reviewed and merged.
+4. At least one other teammate reviews and approves the change.
+5. Review conversations are resolved before merge.
+6. The Project Coordinator coordinates integration and release verification.
+7. A release PR from `develop` to `main` is reviewed and merged.
+
+## Merge and CI settings
+
+- Prefer squash merging for focused changes.
+- Disable merge commits or rebase merging only after the team agrees and updates repository settings.
+- Do not require CI status checks until stable frontend/backend workflows exist and have reported successful runs.
+- Once CI is established, require relevant backend tests, frontend checks and applicable security/dependency checks.
+- Enable secret scanning and push protection where available.
 
 ## Later hardening
 
-After CI is implemented, consider requiring backend tests, frontend checks, dependency review and code scanning before merge. Enable secret scanning and push protection where available. Never make an unstable or unverified CI job a required check.
+Review code-owner requirements, last-push approval and automated dependency/security checks once the codebase and team review process mature. Never require an unstable or unverified CI job.
